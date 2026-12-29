@@ -134,7 +134,7 @@ export function CheckoutForm({ itemsJson, canOrder }: Props) {
         >
           {placed ? "Order placed. Opening your receipt…" : pending ? "Placing your order…" : "Place order"}
         </button>
-        {!canOrder && <p className="text-sm text-muted">Fix your bag above, or wait for the café to open, to order.</p>}
+        {!canOrder && <p className="text-sm text-muted">Fix the items marked in your bag, or wait for the café to open, to order.</p>}
       </form>
     </section>
   );

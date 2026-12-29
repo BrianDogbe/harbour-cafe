@@ -1,5 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
+import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 
 // What the menu page needs. Exact stock numbers stay on the server:
@@ -16,6 +17,7 @@ export type MenuItem = {
   id: string;
   name: string;
   description: string;
+  image: { url: string; alt: string; credit: string | null; creditUrl: string | null } | null;
   sizes: MenuSize[];
 };
 
@@ -33,12 +35,23 @@ type SizeRow = {
   stock: number;
   sort_order: number;
 };
-type ItemRow = { id: string; name: string; description: string; sort_order: number; item_sizes: SizeRow[] };
+type ItemRow = {
+  id: string;
+  name: string;
+  description: string;
+  sort_order: number;
+  image_url: string | null;
+  image_alt: string;
+  image_credit: string | null;
+  image_credit_url: string | null;
+  item_sizes: SizeRow[];
+};
 type CategoryRow = { id: string; name: string; sort_order: number; menu_items: ItemRow[] };
 
 const bySortOrder = (a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order;
 
-export async function getMenu(): Promise<MenuCategory[]> {
+// cache(): the hero, menu and footer share one database read per visit.
+export const getMenu = cache(async function getMenu(): Promise<MenuCategory[]> {
   // Stock changes all the time, so read it fresh on every visit instead of at build time.
   await connection();
 
@@ -46,7 +59,7 @@ export async function getMenu(): Promise<MenuCategory[]> {
   const { data, error } = await supabase
     .from("categories")
     .select(
-      "id, name, sort_order, menu_items ( id, name, description, sort_order, item_sizes ( id, label, price_pesewas, track_stock, stock, sort_order ) )",
+      "id, name, sort_order, menu_items ( id, name, description, sort_order, image_url, image_alt, image_credit, image_credit_url, item_sizes ( id, label, price_pesewas, track_stock, stock, sort_order ) )",
     );
 
   if (error) {
@@ -66,6 +79,9 @@ export async function getMenu(): Promise<MenuCategory[]> {
           id: item.id,
           name: item.name,
           description: item.description,
+          image: item.image_url
+            ? { url: item.image_url, alt: item.image_alt, credit: item.image_credit, creditUrl: item.image_credit_url }
+            : null,
           sizes: [...item.item_sizes].sort(bySortOrder).map((size) => ({
             id: size.id,
             label: size.label,
@@ -77,7 +93,7 @@ export async function getMenu(): Promise<MenuCategory[]> {
         .filter((item) => item.sizes.length > 0),
     }))
     .filter((category) => category.items.length > 0);
-}
+});
 
 export type CafeStatus = {
   name: string;
@@ -89,7 +105,7 @@ export type CafeStatus = {
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const hhmm = (time: string) => time.slice(0, 5);
 
-export async function getCafeStatus(): Promise<CafeStatus> {
+export const getCafeStatus = cache(async function getCafeStatus(): Promise<CafeStatus> {
   await connection();
 
   const supabase = createPublicClient();
@@ -136,4 +152,4 @@ export async function getCafeStatus(): Promise<CafeStatus> {
         text: row.is_open ? `${hhmm(row.opens_at)} – ${hhmm(row.closes_at)}` : "Closed",
       })),
   };
-}
+});

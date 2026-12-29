@@ -11,16 +11,19 @@ The café, menu and orders are not real, and nothing is paid. The demo resets it
 ## What it does
 
 **Customers**
-- Browse the menu by category, with sizes, prices, "Sold out" and "Only 3 left".
+- Browse the menu by category, with photos, sizes, prices, "Sold out" and "Only 3 left".
+  Pick a size and add it to the bag with one button.
 - Add to a bag that's saved on the phone and stays in step across tabs.
 - See the bag rechecked against the live menu: changed prices, items that sold out or left the menu,
   and amounts larger than what's left are all flagged before ordering.
 - Order with a name, a Ghana phone number and an optional note, then get a receipt with an order number.
+- Follow the order on the receipt (received, preparing, ready, collected). It updates by itself.
 
 **Staff** (private, signed in)
-- See orders oldest first and move them along: received, preparing, ready, collected.
+- Work from a kitchen board with three columns (new, preparing, ready to collect) that updates
+  by itself every 15 seconds, and move each order along until it's collected.
 - Cancel an order, which puts its stock back.
-- Restock or correct stock, with every change logged with who made it.
+- Find an item and restock or correct it, with every change logged with who made it.
 - Managers can also pause new orders.
 
 ## How the checkout stays honest
@@ -63,6 +66,11 @@ Enforced by PostgreSQL grants and row-level security, not by hiding buttons:
   sending a fake price, ordering more than is in stock, and more. It undoes everything when it finishes.
   Run it in the Supabase SQL Editor. It ends with `PASS: all 38 checks passed` or names the rule that failed.
 
+## Photos
+
+Dish photos are from [Unsplash](https://unsplash.com), used under the Unsplash License.
+Each photographer is credited on the site's [photo credits](src/app/credits/page.tsx) page.
+
 ## Built with
 
 Next.js 16 (App Router, Cache Components, Server Actions), React 19, TypeScript, Tailwind CSS 4,
@@ -75,7 +83,7 @@ src/app/                 pages: menu, bag, order receipt, staff area, server act
 src/components/          menu, bag and staff components
 src/lib/                 bag rules, checkout checks, money, menu and staff data
 src/proxy.ts             keeps the staff sign-in fresh on /admin pages
-supabase/migrations/     tables, functions, security rules, nightly reset
+supabase/migrations/     tables, functions, security rules, nightly reset, dish photos
 supabase/seed.sql        the made-up menu
 supabase/tests/          permission and checkout tests
 tests/                   unit tests
@@ -84,7 +92,7 @@ tests/                   unit tests
 ## Run it yourself
 
 1. Create a Supabase project. In the SQL Editor, run the files in `supabase/migrations/` in order,
-   then `supabase/seed.sql`.
+   (`0001` to `0005`), then `supabase/seed.sql`.
 2. Copy `.env.example` to `.env.local` and fill in your project's URL and keys.
 3. `npm install`, then `npm run dev`, and open http://localhost:3000.
 4. To use the staff area, add a user under **Authentication → Users**, then add them to the staff list:

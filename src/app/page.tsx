@@ -1,38 +1,27 @@
 import { Suspense } from "react";
 import { BagBar } from "@/components/bag/BagBar";
-import { DemoBanner } from "@/components/DemoBanner";
+import { HomeHero, HomeHeroSkeleton } from "@/components/HomeHero";
 import { MenuList, MenuSkeleton } from "@/components/MenuList";
-import { StatusBoard, StatusBoardSkeleton } from "@/components/StatusBoard";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
 
-// The page frame loads instantly; the status board and menu stream in with live data.
+// The page frame loads instantly; the opening status and menu stream in with live data.
 export default function HomePage() {
   return (
     <>
-      <DemoBanner />
-      <header className="mx-auto w-full max-w-5xl px-5 pt-10 pb-6">
-        <h1 className="text-5xl font-extrabold tracking-tight text-harbour sm:text-6xl">Harbour Café</h1>
-        <p className="mt-3 max-w-xl text-lg text-muted">
-          Coffee, breakfast and Ghanaian favourites by the water. Order on your phone and collect at the counter.
-        </p>
-      </header>
-
-      {/* Extra space at the bottom so the bag bar never covers the last dish. */}
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-12 px-5 pb-28">
-        <Suspense fallback={<StatusBoardSkeleton />}>
-          <StatusBoard />
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pt-8 pb-16 sm:pt-12">
+        <Suspense fallback={<HomeHeroSkeleton />}>
+          <HomeHero />
         </Suspense>
 
-        <Suspense fallback={<MenuSkeleton />}>
-          <MenuList />
-        </Suspense>
+        <div id="menu" className="mt-14 scroll-mt-20">
+          <Suspense fallback={<MenuSkeleton />}>
+            <MenuList />
+          </Suspense>
+        </div>
       </main>
-
-      <footer className="border-t border-line pb-20">
-        <p className="mx-auto max-w-5xl px-5 py-6 text-sm text-muted">
-          Harbour Café is a demo by Brian Dela Dogbe. The café, menu and orders are made up.
-        </p>
-      </footer>
-
+      <SiteFooter />
       <BagBar />
     </>
   );

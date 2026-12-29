@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { BagView } from "@/components/bag/BagView";
-import { DemoBanner } from "@/components/DemoBanner";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
 import type { LiveSize } from "@/lib/bag-check";
 import { getCafeStatus, getMenu } from "@/lib/menu";
 
@@ -18,7 +18,12 @@ async function LiveBag() {
   for (const category of menu) {
     for (const item of category.items) {
       for (const size of item.sizes) {
-        live[size.id] = { pricePesewas: size.pricePesewas, soldOut: size.soldOut, fewLeft: size.fewLeft };
+        live[size.id] = {
+          pricePesewas: size.pricePesewas,
+          soldOut: size.soldOut,
+          fewLeft: size.fewLeft,
+          imageUrl: item.image?.url ?? null,
+        };
       }
     }
   }
@@ -26,31 +31,28 @@ async function LiveBag() {
   return <BagView live={live} cafeState={status.state} closesAt={status.closesAt} />;
 }
 
+function BagSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Checking today's menu" className="grid items-start gap-8 lg:grid-cols-[1fr_400px]">
+      <div className="h-64 animate-pulse rounded-2xl border border-line bg-white" />
+      <div className="h-72 animate-pulse rounded-2xl bg-harbour/80" />
+    </div>
+  );
+}
+
 export default function BagPage() {
   return (
     <>
-      <DemoBanner />
-      <header className="mx-auto w-full max-w-3xl px-5 pt-8 pb-6">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-2 font-bold text-harbour underline-offset-4 hover:underline"
-        >
-          <span aria-hidden="true">←</span> Back to the menu
-        </Link>
-        <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-harbour sm:text-5xl">Your bag</h1>
-      </header>
-
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-16">
-        <Suspense
-          fallback={
-            <p className="text-muted" aria-busy="true">
-              Checking today&apos;s menu…
-            </p>
-          }
-        >
-          <LiveBag />
-        </Suspense>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pt-8 pb-16 sm:pt-10">
+        <h1 className="text-4xl font-extrabold tracking-tight text-harbour sm:text-5xl">Your bag</h1>
+        <div className="mt-6">
+          <Suspense fallback={<BagSkeleton />}>
+            <LiveBag />
+          </Suspense>
+        </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

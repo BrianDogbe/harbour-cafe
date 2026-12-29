@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { ClearBag } from "@/components/bag/ClearBag";
-import { DemoBanner } from "@/components/DemoBanner";
+import { OrderTracker } from "@/components/OrderTracker";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
 import { formatPesewas } from "@/lib/money";
 import { STATUS_TEXT, type OrderStatus } from "@/lib/order-status";
 import { createSecretClient } from "@/lib/supabase/secret";
@@ -56,23 +59,27 @@ async function Receipt({ params, searchParams }: Props) {
 
   const order = data as unknown as OrderRow;
   const status = STATUS_TEXT[order.status];
+  const finished = order.status === "collected" || order.status === "cancelled";
 
   return (
     <>
       {justPlaced === "1" && <ClearBag />}
+      {!finished && <AutoRefresh seconds={20} />}
 
       <section aria-labelledby="order-title" className="rounded-2xl bg-harbour p-6 text-white sm:p-8">
         <p className="text-white/80">{justPlaced === "1" ? "Thank you. Your order is in." : "Your order"}</p>
         <h1 id="order-title" className="mt-1 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
           {order.order_number}
         </h1>
-        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-signal px-4 py-1.5 font-bold text-harbour-deep">
-          {status.label}
+        <div className="mt-6">
+          <OrderTracker status={order.status} />
+        </div>
+        <p className="mt-5 text-lg font-bold" role="status">
+          {status.customer}
         </p>
-        <p className="mt-3 text-white/85">{status.customer}</p>
-        {order.status !== "collected" && order.status !== "cancelled" && (
+        {!finished && (
           <p className="mt-1 text-sm text-white/70">
-            Show this number at the counter and pay when you collect. Reload this page to see updates.
+            Show this number at the counter and pay when you collect. This page updates by itself.
           </p>
         )}
       </section>
@@ -135,7 +142,7 @@ async function Receipt({ params, searchParams }: Props) {
 export default function OrderPage(props: Props) {
   return (
     <>
-      <DemoBanner />
+      <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-5 py-10">
         <Suspense
           fallback={
@@ -147,6 +154,7 @@ export default function OrderPage(props: Props) {
           <Receipt {...props} />
         </Suspense>
       </main>
+      <SiteFooter />
     </>
   );
 }

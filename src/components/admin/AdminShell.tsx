@@ -8,7 +8,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="bg-harbour-deep text-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3">
           <p className="font-display text-lg font-extrabold">Harbour Café staff</p>
           <nav aria-label="Staff" className="flex items-center gap-1">
             <Link href="/admin" className="inline-flex min-h-11 items-center rounded-lg px-3 font-bold hover:bg-white/10">
@@ -26,7 +26,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-5 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-5 py-8">{children}</main>
     </>
   );
 }

@@ -7,6 +7,7 @@ export type LiveSize = {
   pricePesewas: number;
   soldOut: boolean;
   fewLeft: number | null; // set when 3 or fewer are left
+  imageUrl?: string | null; // the dish photo, for the bag's thumbnails
 };
 
 export type LineStatus =

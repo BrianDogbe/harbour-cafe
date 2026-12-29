@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { StockRow } from "@/components/admin/StockRow";
+import { StockList, type StockItem } from "@/components/admin/StockList";
 import { requireStaff } from "@/lib/staff";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { formatCafeTime } from "@/lib/time";
@@ -63,35 +63,17 @@ async function Stock() {
   const tracked = rows.filter((row) => row.track_stock);
   const log = (changes.data ?? []) as unknown as ChangeRow[];
 
+  const items: StockItem[] = tracked.map((row) => ({
+    id: row.id,
+    itemName: row.menu_items.name,
+    label: row.label,
+    stock: row.stock,
+    isActive: row.is_active,
+  }));
+
   return (
     <>
-      <section aria-labelledby="sizes-title">
-        <h2 id="sizes-title" className="sr-only">
-          Stock by item
-        </h2>
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
-          {tracked.map((row) => {
-            const name = `${row.menu_items.name}, ${row.label}`;
-            return (
-              <li key={row.id} className="grid gap-3 p-5 sm:grid-cols-[1fr_auto] sm:items-end">
-                <div>
-                  <h3 className="font-bold">{row.menu_items.name}</h3>
-                  <p className="text-muted">
-                    {row.label}
-                    {!row.is_active && ", hidden from the menu"}
-                  </p>
-                  {row.stock === 0 && <p className="text-sm font-bold text-buoy">Sold out</p>}
-                  {row.stock > 0 && row.stock <= 3 && <p className="text-sm font-bold text-sea">Running low</p>}
-                </div>
-                <StockRow sizeId={row.id} name={name} stock={row.stock} />
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-3 text-sm text-muted">
-          Items that are never counted (like tea and water) aren&apos;t listed, because they can&apos;t run out.
-        </p>
-      </section>
+      <StockList items={items} />
 
       <section aria-labelledby="log-title">
         <h2 id="log-title" className="text-xl font-extrabold text-harbour">
@@ -125,7 +107,7 @@ export default function StockPage() {
   return (
     <AdminShell>
       <h1 className="text-4xl font-extrabold tracking-tight text-harbour">Stock</h1>
-      <Suspense fallback={<p className="text-muted" aria-busy="true">Loading stock…</p>}>
+      <Suspense fallback={<div aria-busy="true" aria-label="Loading stock" className="h-96 animate-pulse rounded-2xl bg-line/60" />}>
         <Stock />
       </Suspense>
     </AdminShell>
